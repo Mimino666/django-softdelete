@@ -37,8 +37,13 @@ class SoftDeleteObjectAdmin(admin.ModelAdmin):
         queryset.undelete()
     soft_undelete.short_description = 'Undelete selected objects'
 
-    def get_actions(self, request):
-        actions = super().get_actions(request)
+    def get_actions(self, request, action_location=None):
+        # Django 6.1 added `action_location`; it warns about overrides without it and turns off
+        # change-form actions for them.
+        if action_location is None:
+            actions = super().get_actions(request)
+        else:
+            actions = super().get_actions(request, action_location=action_location)
         if 'delete_selected' in actions:
             del actions['delete_selected']
         return actions
